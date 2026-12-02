@@ -13,21 +13,24 @@ const INVITATION = {
   address: "[संपूर्ण पत्ता, परिसर, शहर]",
   mapUrl: "https://maps.google.com/?q=Pune",
   familySignature: "आदित्य व सायली यांचे परिवार",
+  websiteUrl: "https://clasherprayas.github.io/wedding-invite/",
   schedule: [
-    ["सकाळी १०:३०", "आगमन व स्वागत"],
-    ["सकाळी ११:००", "विवाह सोहळा"],
-    ["दुपारी १२:३०", "स्नेहभोजन"]
+    ["🌼", "सकाळी ०९:३०", "हळद व स्वागत", "मंगलमय वातावरणात पाहुण्यांचे स्वागत"],
+    ["🥁", "सकाळी १०:३०", "वरात व आगमन", "उत्साहात वराचे आगमन व सत्कार"],
+    ["☸", "सकाळी ११:००", "मंगल परिणय सोहळा", "बौद्ध पद्धतीने शुभविवाह विधी"],
+    ["🍽️", "दुपारी १२:३०", "स्नेहभोजन", "आपल्या सहवासात आनंदाचे स्नेहभोजन"]
   ]
 };
 
 const $ = id => document.getElementById(id);
+
+// Populate content
 $("groomHero").textContent = `${INVITATION.groomPrefix} ${INVITATION.groom}`;
 $("brideHero").textContent = `${INVITATION.bridePrefix} ${INVITATION.bride}`;
 $("groomName").textContent = INVITATION.groom;
 $("brideName").textContent = INVITATION.bride;
 $("groomFamily").textContent = INVITATION.groomParents;
 $("brideFamily").textContent = INVITATION.brideParents;
-$("heroDate").textContent = INVITATION.dateText;
 $("fullDate").textContent = INVITATION.dateText;
 $("eventTime").textContent = INVITATION.timeText;
 $("venueShort").textContent = INVITATION.venue;
@@ -43,11 +46,18 @@ const marathiDigits = n => String(n).replace(/\d/g, d => "०१२३४५६�
 $("month").textContent = months[date.getMonth()];
 $("day").textContent = marathiDigits(date.getDate());
 $("weekday").textContent = weekdays[date.getDay()];
+$("heroDate").textContent = `${weekdays[date.getDay()]}, ${INVITATION.dateText}`;
 
 $("schedule").innerHTML = INVITATION.schedule.map(item =>
-  `<div class="timeline-item"><span>${item[0]}</span><p>${item[1]}</p></div>`
+  `<article class="timeline-item">
+    <div class="timeline-icon" aria-hidden="true">${item[0]}</div>
+    <span>${item[1]}</span>
+    <h3>${item[2]}</h3>
+    <p>${item[3]}</p>
+  </article>`
 ).join("");
 
+// Live Countdown
 function updateCountdown() {
   const diff = date.getTime() - Date.now();
   if (diff <= 0) {
@@ -60,27 +70,262 @@ function updateCountdown() {
     Math.floor((diff % 3600000) / 60000),
     Math.floor((diff % 60000) / 1000)
   ];
-  ["days","hours","minutes","seconds"].forEach((id, i) => $(id).textContent = marathiDigits(String(values[i]).padStart(2,"0")));
+  ["days","hours","minutes","seconds"].forEach((id, i) => {
+    $(id).textContent = marathiDigits(String(values[i]).padStart(2, "0"));
+  });
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-const WEBSITE_URL = "https://clasherprayas.github.io/wedding-invite/";
-function shareText() {
-  return `॥ नमो बुद्धाय ॥\n${INVITATION.groom} आणि ${INVITATION.bride} यांच्या शुभविवाहाचे सस्नेह निमंत्रण (${INVITATION.dateText}).\nनिमंत्रण पाहण्यासाठी खालील लिंक उघडा:\n${WEBSITE_URL}`;
+// Peaceful Ambient Pentatonic Chime Melody (Web Audio API - Zero External File Dependency)
+let audioCtx = null;
+let musicTimer = null;
+let isPlaying = false;
+const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+let noteIdx = 0;
+
+function playSoftNote() {
+  if (!audioCtx || !isPlaying) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const pattern = [0, 2, 4, 5, 4, 3, 2, 1];
+  const freq = pentatonic[pattern[noteIdx % pattern.length]];
+  noteIdx++;
+
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 2.3);
 }
+
+function startMusic() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (isPlaying) return;
+    isPlaying = true;
+    $("musicToggle").classList.add("playing");
+    $("musicLabel").textContent = "संगीत चालू";
+    playSoftNote();
+    musicTimer = setInterval(playSoftNote, 1300);
+  } catch {}
+}
+
+function stopMusic() {
+  isPlaying = false;
+  clearInterval(musicTimer);
+  $("musicToggle").classList.remove("playing");
+  $("musicLabel").textContent = "संगीत बंद";
+}
+
+$("musicToggle").addEventListener("click", () => {
+  if (isPlaying) stopMusic();
+  else startMusic();
+});
+
+// Royal Curtain / Envelope Opening
+function openInvitation() {
+  const overlay = $("envelopeOverlay");
+  if (overlay.classList.contains("opening")) return;
+  overlay.classList.add("opening");
+  startMusic();
+  setTimeout(() => {
+    overlay.classList.add("opened");
+  }, 950);
+}
+$("openInviteBtn").addEventListener("click", openInvitation);
+$("openInviteCta").addEventListener("click", openInvitation);
+$("openInviteBtn").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    openInvitation();
+  }
+});
+
+// Scroll Reveal Animations
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+// Floating Golden Petals & Sparkles Canvas
+const canvas = $("petalsCanvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+for (let i = 0; i < 34; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 2 + Math.random() * 4.5,
+    vx: -0.3 + Math.random() * 0.6,
+    vy: 0.35 + Math.random() * 0.75,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.02,
+    isPetal: i % 3 === 0,
+    alpha: 0.22 + Math.random() * 0.45
+  });
+}
+
+function animatePetals() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const p of particles) {
+    p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
+    p.y += p.vy;
+    p.rot += p.vrot;
+    if (p.y > canvas.height + 20) {
+      p.y = -15;
+      p.x = Math.random() * canvas.width;
+    }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.isPetal ? "#f0ca6e" : "#fff1bd";
+    if (p.isPetal) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.75, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  requestAnimationFrame(animatePetals);
+}
+animatePetals();
+
+// Add to Calendar (.ics download)
+function downloadICS() {
+  const pad = n => String(n).padStart(2, "0");
+  const start = new Date(INVITATION.dateISO);
+  const end = new Date(start.getTime() + 3 * 3600000);
+  const fmt = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Wedding Invite//MR//EN",
+    "BEGIN:VEVENT",
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:शुभविवाह: ${INVITATION.groom} आणि ${INVITATION.bride}`,
+    `DESCRIPTION:॥ नमो बुद्धाय ॥ मंगल परिणय सोहळा - ${INVITATION.websiteUrl}`,
+    `LOCATION:${INVITATION.venue}, ${INVITATION.address}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wedding-invitation.ics";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("calendarBtn").addEventListener("click", downloadICS);
+$("calendarBtn2").addEventListener("click", downloadICS);
+
+// RSVP & Live Blessings Wall
+const STORAGE_KEY = "buddhist_wedding_wishes_v1";
+const defaultWishes = [
+  { name: "श्री. प्रवीण व सौ. सुनीता गायकवाड", count: "४", status: "सहकुटुंब नक्की येऊ", wish: "आदित्य आणि सायली यांना नवीन सहजीवनाच्या मंगलमय शुभेच्छा! ॥ नमो बुद्धाय ॥" },
+  { name: "अमित व नेहा कांबळे", count: "२", status: "सहकुटुंब नक्की येऊ", wish: "तुमचा हा नवीन प्रवास प्रेम, सुख आणि आनंदाने भरलेला जावो!" }
+];
+
+function loadWishes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return [...saved, ...defaultWishes];
+  } catch {
+    return defaultWishes;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function renderWishes() {
+  const list = loadWishes();
+  $("wishesList").innerHTML = list.map(w => `
+    <div class="wish-item">
+      <div class="wish-head">
+        <strong>${escapeHtml(w.name)}</strong>
+        <span>${escapeHtml(w.status)} (${escapeHtml(w.count)})</span>
+      </div>
+      <p>${escapeHtml(w.wish)}</p>
+    </div>
+  `).join("");
+}
+renderWishes();
+
+$("rsvpForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("guestName").value.trim();
+  const count = $("guestCount").value;
+  const status = $("guestStatus").value;
+  const wish = $("guestWish").value.trim();
+  if (!name || !wish) return;
+
+  try {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    existing.unshift({ name, count, status, wish });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 20)));
+  } catch {}
+
+  renderWishes();
+  $("rsvpForm").reset();
+  $("rsvpStatus").textContent = "आपले शुभाशीर्वाद नोंदवले गेले आहेत. धन्यवाद! ✦";
+});
+
+$("rsvpWhatsappBtn").addEventListener("click", () => {
+  const name = $("guestName").value.trim() || "आपले स्नेही";
+  const count = $("guestCount").value;
+  const status = $("guestStatus").value;
+  const wish = $("guestWish").value.trim() || "आदित्य आणि सायली यांना मंगलमय शुभेच्छा!";
+  const msg = `॥ नमो बुद्धाय ॥\n${name} (${status}, ${count} व्यक्ती)\nशुभेच्छा: ${wish}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+});
+
+// Clean 3-line WhatsApp Share
+function shareText() {
+  return `॥ नमो बुद्धाय ॥\n${INVITATION.groom} आणि ${INVITATION.bride} यांच्या शुभविवाहाचे सस्नेह निमंत्रण (${INVITATION.dateText}).\nनिमंत्रण पाहण्यासाठी खालील लिंक उघडा:\n${INVITATION.websiteUrl}`;
+}
+
 $("shareBtn").addEventListener("click", async () => {
   const text = shareText();
   if (navigator.share) {
-    try { await navigator.share({title:"सस्नेह निमंत्रण", text}); }
+    try { await navigator.share({ title: "सस्नेह निमंत्रण", text }); }
     catch (e) { if (e.name !== "AbortError") window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }
   } else {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   }
 });
+
 $("copyBtn").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(WEBSITE_URL);
+    await navigator.clipboard.writeText(INVITATION.websiteUrl);
     $("shareStatus").textContent = "लिंक कॉपी झाली आहे.";
   } catch {
     $("shareStatus").textContent = "लिंक कॉपी करण्यासाठी ब्राउझरमधील पत्ता निवडा.";

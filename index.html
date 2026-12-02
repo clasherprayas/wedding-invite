@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#081b3a">
+  <meta name="theme-color" content="#071734">
   <meta name="description" content="सस्नेह निमंत्रण — बौद्ध विवाह सोहळा">
   <meta property="og:type" content="website">
   <meta property="og:title" content="सस्नेह निमंत्रण | आदित्य & सायली — शुभविवाह">
@@ -13,64 +13,146 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://clasherprayas.github.io/wedding-invite/">
   <meta name="twitter:card" content="summary_large_image">
-  <title>सस्नेह निमंत्रण | मंगल परिणय</title>
+  <title>सस्नेह निमंत्रण | आदित्य &amp; सायली — मंगल परिणय</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Floating Petals & Sparkles Canvas -->
+  <canvas id="petalsCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Music Control -->
+  <button class="music-fab" id="musicToggle" type="button" aria-label="संगीत चालू किंवा बंद करा" title="संगीत">
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="music-label" id="musicLabel">संगीत</span>
+  </button>
+
+  <!-- Interactive Royal Curtain / Wax-Seal Opening Overlay -->
+  <div class="envelope-overlay" id="envelopeOverlay" role="dialog" aria-modal="true" aria-label="विवाह निमंत्रण उघडा">
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+    <div class="envelope-card">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <p class="env-namaskar">॥ नमो बुद्धाय ॥</p>
+      <div class="seal-wrap" id="openInviteBtn" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी क्लिक करा">
+        <div class="seal-ring"></div>
+        <svg class="seal-chakra" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="50" cy="50" r="9" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+          <g stroke="url(#goldGrad)" stroke-width="1.6" stroke-linecap="round">
+            <line x1="50" y1="14" x2="50" y2="41"/><line x1="50" y1="59" x2="50" y2="86"/>
+            <line x1="14" y1="50" x2="41" y2="50"/><line x1="59" y1="50" x2="86" y2="50"/>
+            <line x1="24.5" y1="24.5" x2="43.6" y2="43.6"/><line x1="56.4" y1="56.4" x2="75.5" y2="75.5"/>
+            <line x1="75.5" y1="24.5" x2="56.4" y2="43.6"/><line x1="43.6" y1="56.4" x2="24.5" y2="75.5"/>
+          </g>
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff0b8"/>
+              <stop offset="50%" stop-color="#e5bc5b"/>
+              <stop offset="100%" stop-color="#b98628"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="seal-monogram">आ &amp; सा</span>
+      </div>
+      <p class="env-kicker">मंगल परिणय सोहळा</p>
+      <h2 class="env-title">सस्नेह निमंत्रण</h2>
+      <p class="env-couple">आदित्य आणि सायली</p>
+      <button class="gold-button env-open-btn" id="openInviteCta" type="button">
+        निमंत्रण उघडा <span>✦</span>
+      </button>
+    </div>
+  </div>
+
   <div class="topline"></div>
+
+  <!-- Hero Section -->
   <header class="hero" id="home">
-    <div class="mandala" aria-hidden="true">☸</div>
+    <svg class="mandala-bg" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="185" fill="none" stroke="rgba(232,193,102,0.16)" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="155" fill="none" stroke="rgba(232,193,102,0.12)" stroke-width="1" stroke-dasharray="6 8"/>
+      <circle cx="200" cy="200" r="115" fill="none" stroke="rgba(232,193,102,0.14)" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="35" fill="none" stroke="rgba(232,193,102,0.22)" stroke-width="2"/>
+      <g stroke="rgba(232,193,102,0.13)" stroke-width="1.2">
+        <line x1="200" y1="15" x2="200" y2="385"/><line x1="15" y1="200" x2="385" y2="200"/>
+        <line x1="69" y1="69" x2="331" y2="331"/><line x1="331" y1="69" x2="69" y2="331"/>
+        <line x1="129" y1="29" x2="271" y2="371"/><line x1="271" y1="29" x2="129" y2="371"/>
+        <line x1="29" y1="129" x2="371" y2="271"/><line x1="29" y1="271" x2="371" y2="129"/>
+      </g>
+    </svg>
+
     <div class="hero-inner">
       <p class="namaskar">॥ नमो बुद्धाय ॥</p>
-      <div class="lotus" aria-hidden="true">❀</div>
+      <div class="lotus-crest" aria-hidden="true">
+        <svg viewBox="0 0 120 56" width="84" height="40">
+          <path d="M60 6 C68 20, 72 34, 60 48 C48 34, 52 20, 60 6 Z" fill="#f2cf75"/>
+          <path d="M60 46 C42 38, 30 26, 28 14 C40 16, 52 28, 60 46 Z" fill="rgba(242,207,117,0.75)"/>
+          <path d="M60 46 C78 38, 90 26, 92 14 C80 16, 68 28, 60 46 Z" fill="rgba(242,207,117,0.75)"/>
+          <path d="M58 48 C34 46, 16 38, 10 26 C24 26, 42 34, 58 48 Z" fill="rgba(242,207,117,0.45)"/>
+          <path d="M62 48 C86 46, 104 38, 110 26 C96 26, 78 34, 62 48 Z" fill="rgba(242,207,117,0.45)"/>
+        </svg>
+      </div>
       <p class="eyebrow">मंगल परिणय सोहळा</p>
-      <h1>सस्नेह निमंत्रण</h1>
+      <h1 class="shimmer-text">सस्नेह निमंत्रण</h1>
       <p class="intro">आमच्या आयुष्यातील एका सुंदर नव्या प्रवासाची सुरुवात<br>आपल्या शुभाशीर्वादाने मंगलमय व्हावी, हीच सदिच्छा.</p>
-      <div class="names">
+
+      <div class="names-stage">
         <span id="groomHero">चि. आदित्य</span>
-        <i>आणि</i>
+        <i class="amp-badge" aria-hidden="true">&amp;</i>
         <span id="brideHero">चि. सौ. कां. सायली</span>
       </div>
-      <p class="date-line" id="heroDate">रविवार, २० डिसेंबर २०२६</p>
-      <a class="gold-button" href="#details">निमंत्रण वाचा <span>↓</span></a>
+
+      <p class="date-pill" id="heroDate">रविवार, २० डिसेंबर २०२६</p>
+
+      <div class="hero-actions">
+        <a class="gold-button" href="#details">निमंत्रण वाचा <span>↓</span></a>
+        <button class="outline-button" id="calendarBtn" type="button">कॅलेंडरमध्ये जतन करा 📅</button>
+      </div>
     </div>
     <div class="hero-bottom">प्रेम • विश्वास • समता</div>
   </header>
 
   <main>
-    <section class="section invitation" id="invitation">
+    <!-- Invitation Message -->
+    <section class="section invitation reveal" id="invitation">
       <p class="section-kicker">आमंत्रण</p>
       <h2>आपली उपस्थिती, आमच्यासाठी अनमोल</h2>
-      <div class="ornament">✦ ───── ❀ ───── ✦</div>
+      <div class="ornament"><span></span><i>✦</i><span></span></div>
       <p class="body-copy">सस्नेह नमस्कार,<br><br>
         आमच्या कुटुंबातील आनंदाचा क्षण आपणांसोबत साजरा करण्याची आमची इच्छा आहे.
         तरी आपण सहकुटुंब, सहपरिवार उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत,
         ही नम्र विनंती.</p>
     </section>
 
-    <section class="couple-section section" id="details">
+    <!-- Couple Arch Cards -->
+    <section class="couple-section section reveal" id="details">
       <p class="section-kicker">शुभविवाह</p>
+      <h2>वधू व वर परिचय</h2>
       <div class="couple-grid">
-        <article class="person-card">
+        <article class="person-card arch-card">
           <div class="person-symbol">वर</div>
           <p class="small-label">चि.</p>
-          <h2 id="groomName">आदित्य</h2>
+          <h3 id="groomName">आदित्य</h3>
           <p class="family" id="groomFamily">सौ. व श्री. [वराच्या आई-वडिलांची नावे]</p>
         </article>
-        <div class="ampersand">❀</div>
-        <article class="person-card">
+        <div class="ampersand" aria-hidden="true">✦</div>
+        <article class="person-card arch-card">
           <div class="person-symbol">वधू</div>
           <p class="small-label">चि. सौ. कां.</p>
-          <h2 id="brideName">सायली</h2>
+          <h3 id="brideName">सायली</h3>
           <p class="family" id="brideFamily">सौ. व श्री. [वधूच्या आई-वडिलांची नावे]</p>
         </article>
       </div>
     </section>
 
-    <section class="section event-section">
+    <!-- Muhurat Event Panel -->
+    <section class="section event-section reveal">
       <p class="section-kicker">शुभदिन</p>
       <h2>विवाह सोहळ्याचा मुहूर्त</h2>
       <div class="event-panel">
@@ -87,54 +169,106 @@
       </div>
     </section>
 
-    <section class="section countdown-section">
+    <!-- Live Countdown -->
+    <section class="section countdown-section reveal">
       <p class="section-kicker">आनंदाचे क्षण जवळ येत आहेत</p>
       <h2>उरलेला कालावधी</h2>
       <div class="countdown" aria-live="polite">
-        <div><strong id="days">००</strong><span>दिवस</span></div>
-        <div><strong id="hours">००</strong><span>तास</span></div>
-        <div><strong id="minutes">००</strong><span>मिनिटे</span></div>
-        <div><strong id="seconds">००</strong><span>सेकंद</span></div>
+        <div class="count-box"><strong id="days">००</strong><span>दिवस</span></div>
+        <div class="count-box"><strong id="hours">००</strong><span>तास</span></div>
+        <div class="count-box"><strong id="minutes">००</strong><span>मिनिटे</span></div>
+        <div class="count-box"><strong id="seconds">००</strong><span>सेकंद</span></div>
       </div>
     </section>
 
-    <section class="section schedule-section">
+    <!-- Multi-Event Schedule -->
+    <section class="section schedule-section reveal" id="scheduleSection">
       <p class="section-kicker">कार्यक्रम</p>
       <h2>सोहळ्याचे वेळापत्रक</h2>
-      <div class="timeline" id="schedule">
-        <div class="timeline-item"><span>सकाळी १०:३०</span><p>आगमन व स्वागत</p></div>
-        <div class="timeline-item"><span>सकाळी ११:००</span><p>विवाह सोहळा</p></div>
-        <div class="timeline-item"><span>दुपारी १२:३०</span><p>स्नेहभोजन</p></div>
-      </div>
+      <div class="timeline" id="schedule"></div>
     </section>
 
-    <section class="section venue-section" id="venue">
+    <!-- Venue Card -->
+    <section class="section venue-section reveal" id="venue">
       <p class="section-kicker">आपली वाट पाहत आहोत</p>
       <h2>विवाहस्थळ</h2>
       <div class="venue-card">
-        <div class="venue-icon">⌖</div>
+        <div class="venue-icon" aria-hidden="true">📍</div>
         <h3 id="venueName">[मंगल कार्यालयाचे नाव]</h3>
         <p id="venueAddress">[संपूर्ण पत्ता, परिसर, शहर]</p>
-        <a class="outline-button" id="mapLink" href="https://maps.google.com" target="_blank" rel="noopener">स्थळाचा मार्ग पाहा ↗</a>
+        <div class="venue-actions">
+          <a class="gold-button" id="mapLink" href="https://maps.google.com" target="_blank" rel="noopener">स्थळाचा मार्ग पाहा ↗</a>
+          <button class="outline-button" id="calendarBtn2" type="button">कॅलेंडर रिमाइंडर 📅</button>
+        </div>
       </div>
     </section>
 
-    <section class="closing section">
-      <div class="closing-wheel">☸</div>
+    <!-- Interactive RSVP & Blessings Wall -->
+    <section class="section rsvp-section reveal" id="rsvp">
+      <p class="section-kicker">उपस्थिती व शुभेच्छा</p>
+      <h2>आपले शुभाशीर्वाद नोंदवा</h2>
+      <div class="rsvp-grid">
+        <form class="rsvp-form" id="rsvpForm">
+          <label>
+            <span>आपले नाव</span>
+            <input type="text" id="guestName" placeholder="उदा. श्री. राजेश कांबळे" required maxlength="60">
+          </label>
+          <div class="rsvp-row">
+            <label>
+              <span>एकूण सदस्य</span>
+              <select id="guestCount">
+                <option value="१">१ व्यक्ती</option>
+                <option value="२" selected>२ व्यक्ती</option>
+                <option value="३">३ व्यक्ती</option>
+                <option value="४">४ व्यक्ती</option>
+                <option value="५+">५+ सहकुटुंब</option>
+              </select>
+            </label>
+            <label>
+              <span>उपस्थिती</span>
+              <select id="guestStatus">
+                <option value="सहकुटुंब नक्की येऊ">सहकुटुंब नक्की येऊ</option>
+                <option value="शुभाशीर्वाद पाठवत आहोत">शुभाशीर्वाद पाठवत आहोत</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            <span>वधू-वरांसाठी शुभेच्छा संदेश</span>
+            <textarea id="guestWish" rows="3" placeholder="नवीन आयुष्यासाठी मंगलमय शुभेच्छा..." required maxlength="220"></textarea>
+          </label>
+          <div class="rsvp-buttons">
+            <button class="gold-button" type="submit">शुभेच्छा नोंदवा ✦</button>
+            <button class="outline-button" id="rsvpWhatsappBtn" type="button">व्हॉट्सॲपवर पाठवा ↗</button>
+          </div>
+          <p class="form-status" id="rsvpStatus" aria-live="polite"></p>
+        </form>
+
+        <div class="wishes-wall">
+          <h3>शुभाशीर्वाद संदेश</h3>
+          <div class="wishes-list" id="wishesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing & Share -->
+    <section class="closing section reveal">
+      <div class="closing-wheel" aria-hidden="true">☸</div>
       <p class="namaskar">॥ बुद्धं शरणं गच्छामि ॥</p>
       <h2>आपली उपस्थिती आणि शुभाशीर्वाद<br>हीच आमच्यासाठी मोठी भेट.</h2>
-      <p>आपले स्नेहांकित,</p>
-      <strong id="familySignature">आदित्य व सायली यांचे परिवार</strong>
-      <div class="ornament">✦ ───── ❀ ───── ✦</div>
-      <button class="gold-button share-button" id="shareBtn">व्हॉट्सॲपवर निमंत्रण पाठवा <span>↗</span></button>
-      <button class="copy-button" id="copyBtn">निमंत्रणाची लिंक कॉपी करा</button>
+      <p class="closing-from">आपले स्नेहांकित,</p>
+      <strong class="closing-sig" id="familySignature">आदित्य व सायली यांचे परिवार</strong>
+      <div class="ornament"><span></span><i>✦</i><span></span></div>
+      <div class="share-actions">
+        <button class="gold-button share-button" id="shareBtn" type="button">व्हॉट्सॲपवर निमंत्रण पाठवा <span>↗</span></button>
+        <button class="outline-button" id="copyBtn" type="button">निमंत्रणाची लिंक कॉपी करा</button>
+      </div>
       <p class="share-status" id="shareStatus" aria-live="polite"></p>
     </section>
   </main>
 
   <footer>
     <p>॥ नमो बुद्धाय ॥</p>
-    <small>ही एक नमुना डिजिटल निमंत्रण पत्रिका आहे.</small>
+    <small>मंगल परिणय सोहळा • डिजिटल निमंत्रण पत्रिका</small>
   </footer>
   <script src="script.js"></script>
 </body>
