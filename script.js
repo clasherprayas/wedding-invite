@@ -93,6 +93,17 @@ function initYouTubePlayer() {
   if (ytPlayer || !window.YT || !window.YT.Player) return;
   try {
     ytPlayer = new YT.Player("ytPlayer", {
+      height: "200",
+      width: "200",
+      videoId: "UiEqOWwy778",
+      playerVars: {
+        autoplay: 0,
+        loop: 1,
+        playlist: "UiEqOWwy778",
+        playsinline: 1,
+        controls: 0,
+        origin: location.origin
+      },
       events: {
         onReady: () => {
           ytReady = true;
@@ -232,7 +243,7 @@ function startMusic() {
     $("musicToggle").classList.add("playing");
     $("musicLabel").textContent = "संगीत चालू";
     isPlaying = true;
-    setTimeout(() => { if (wantPlay && !ytReady && !ytFailed) startFallbackMusic(); }, 2500);
+    setTimeout(() => { if (wantPlay && !ytReady && !ytFailed) startFallbackMusic(); }, 6000);
   }
 }
 
