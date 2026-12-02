@@ -77,28 +77,114 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// Peaceful Ambient Chime Melody (Web Audio API)
+// Peaceful Buddhist Meditation Ambience (Singing Bowl + Warm Drone + Soft Bansuri Flute)
 let audioCtx = null;
-let musicTimer = null;
+let bowlTimer = null;
+let fluteTimer = null;
+let droneNodes = null;
 let isPlaying = false;
-const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
-let noteIdx = 0;
 
-function playSoftNote() {
+// Raag Bhupali (C D E G A C' D' E') — serene Indian Buddhist devotional scale
+const bhupali = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+const flutePhrase = [4, 3, 2, 1, 0, 2, 3, 5, 4, 3, 2, 0];
+let fluteIdx = 0;
+
+function startDrone() {
+  if (!audioCtx || droneNodes) return;
+  const master = audioCtx.createGain();
+  master.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 2.0);
+  master.connect(audioCtx.destination);
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 340;
+  filter.connect(master);
+
+  const osc1 = audioCtx.createOscillator();
+  osc1.type = "triangle";
+  osc1.frequency.value = 130.81; // Sa (C3)
+
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = "sine";
+  osc2.frequency.value = 196.00; // Pa (G3)
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  osc1.start();
+  osc2.start();
+  droneNodes = { master, osc1, osc2 };
+}
+
+function stopDrone() {
+  if (!droneNodes) return;
+  try {
+    droneNodes.osc1.stop();
+    droneNodes.osc2.stop();
+    droneNodes.master.disconnect();
+  } catch {}
+  droneNodes = null;
+}
+
+function playSingingBowl() {
   if (!audioCtx || !isPlaying) return;
   const now = audioCtx.currentTime;
+  const baseFreq = 220; // Warm A3 singing bowl fundamental
+  const partials = [
+    { ratio: 1, gain: 0.04, dur: 5.2 },
+    { ratio: 2.756, gain: 0.018, dur: 3.8 },
+    { ratio: 5.404, gain: 0.007, dur: 2.4 }
+  ];
+  partials.forEach(p => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(baseFreq * p.ratio, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(p.gain, now + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + p.dur + 0.1);
+  });
+}
+
+function playBansuriNote() {
+  if (!audioCtx || !isPlaying) return;
+  const now = audioCtx.currentTime;
+  const freq = bhupali[flutePhrase[fluteIdx++ % flutePhrase.length]];
+
   const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  const pattern = [0, 2, 4, 5, 4, 3, 2, 1];
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(pentatonic[pattern[noteIdx++ % pattern.length]], now);
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, now);
+
+  // Subtle breath vibrato
+  lfo.frequency.value = 4.5;
+  lfoGain.gain.value = 2.2;
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  filter.type = "lowpass";
+  filter.frequency.value = 950;
+
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.032, now + 0.45);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+  osc.connect(filter);
+  filter.connect(g);
+  g.connect(audioCtx.destination);
+
   osc.start(now);
-  osc.stop(now + 2.3);
+  lfo.start(now);
+  osc.stop(now + 2.5);
+  lfo.stop(now + 2.5);
 }
 
 function startMusic() {
@@ -109,14 +195,19 @@ function startMusic() {
     isPlaying = true;
     $("musicToggle").classList.add("playing");
     $("musicLabel").textContent = "संगीत चालू";
-    playSoftNote();
-    musicTimer = setInterval(playSoftNote, 1300);
+    startDrone();
+    playSingingBowl();
+    setTimeout(playBansuriNote, 700);
+    bowlTimer = setInterval(playSingingBowl, 5200);
+    fluteTimer = setInterval(playBansuriNote, 2100);
   } catch {}
 }
 
 function stopMusic() {
   isPlaying = false;
-  clearInterval(musicTimer);
+  clearInterval(bowlTimer);
+  clearInterval(fluteTimer);
+  stopDrone();
   $("musicToggle").classList.remove("playing");
   $("musicLabel").textContent = "संगीत बंद";
 }
