@@ -89,13 +89,10 @@ let fluteTimer = null;
 let droneNodes = null;
 let isPlaying = false;
 
-window.onYouTubeIframeAPIReady = function () {
+function initYouTubePlayer() {
+  if (ytPlayer || !window.YT || !window.YT.Player) return;
   try {
     ytPlayer = new YT.Player("ytPlayer", {
-      height: "200",
-      width: "200",
-      videoId: "p0o8kjO9jA0",
-      playerVars: { autoplay: 0, loop: 1, playlist: "p0o8kjO9jA0", playsinline: 1, controls: 0 },
       events: {
         onReady: () => {
           ytReady = true;
@@ -110,7 +107,9 @@ window.onYouTubeIframeAPIReady = function () {
   } catch {
     ytFailed = true;
   }
-};
+}
+window.onYouTubeIframeAPIReady = initYouTubePlayer;
+if (window.YT && window.YT.Player) initYouTubePlayer();
 
 function playYouTube() {
   if (!ytPlayer || !ytReady) return;
