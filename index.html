@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Floating Petals & Sparkles Canvas -->
+  <!-- Floating Petals & Sky Lanterns Canvas -->
   <canvas id="petalsCanvas" aria-hidden="true"></canvas>
 
   <!-- Floating Music Control -->
@@ -54,10 +54,8 @@
       </svg>
     </div>
     <div class="envelope-card">
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
       <p class="env-namaskar">॥ नमो बुद्धाय ॥</p>
       <div class="seal-wrap" id="openInviteBtn" role="button" tabindex="0" aria-label="निमंत्रण उघडण्यासाठी क्लिक करा">
         <div class="seal-ring"></div>
@@ -73,9 +71,7 @@
           </g>
           <defs>
             <linearGradient id="goldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fff0b8"/>
-              <stop offset="50%" stop-color="#e5bc5b"/>
-              <stop offset="100%" stop-color="#b98628"/>
+              <stop offset="0%" stop-color="#fff0b8"/><stop offset="50%" stop-color="#e5bc5b"/><stop offset="100%" stop-color="#b98628"/>
             </linearGradient>
           </defs>
         </svg>
@@ -95,7 +91,6 @@
   <!-- Hero Section -->
   <header class="hero" id="home">
     <div class="hero-backdrop" aria-hidden="true"></div>
-    <!-- Swaying Hanging Golden Lanterns -->
     <svg class="lantern lantern-left" viewBox="0 0 60 150" aria-hidden="true">
       <line x1="30" y1="0" x2="30" y2="54" stroke="#e7c167" stroke-width="1.8"/>
       <circle cx="30" cy="58" r="5" fill="#e7c167"/>
@@ -166,12 +161,16 @@
         ही नम्र विनंती.</p>
     </section>
 
-    <!-- Couple Arch Cards -->
+    <!-- Couple Arch Cards with Portraits + Fireworks -->
     <section class="couple-section section reveal" id="details">
-      <p class="section-kicker">शुभविवाह</p>
+      <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+      <p class="section-kicker">शुभविवाह • #ForeverTogether</p>
       <h2>वधू व वर परिचय</h2>
       <div class="couple-grid">
         <article class="person-card arch-card">
+          <div class="portrait-arch">
+            <img src="groom.jpg" alt="चि. आदित्य" loading="lazy">
+          </div>
           <div class="person-symbol">वर</div>
           <p class="small-label">चि.</p>
           <h3 id="groomName">आदित्य</h3>
@@ -179,6 +178,9 @@
         </article>
         <div class="ampersand" aria-hidden="true">✦</div>
         <article class="person-card arch-card">
+          <div class="portrait-arch">
+            <img src="bride.jpg" alt="चि. सौ. कां. सायली" loading="lazy">
+          </div>
           <div class="person-symbol">वधू</div>
           <p class="small-label">चि. सौ. कां.</p>
           <h3 id="brideName">सायली</h3>
@@ -187,20 +189,30 @@
       </div>
     </section>
 
-    <!-- Muhurat Event Panel -->
-    <section class="section event-section reveal">
-      <p class="section-kicker">शुभदिन</p>
-      <h2>विवाह सोहळ्याचा मुहूर्त</h2>
-      <div class="event-panel">
-        <div class="event-date">
-          <span class="month" id="month">डिसेंबर</span>
-          <strong id="day">२०</strong>
-          <span class="weekday" id="weekday">रविवार</span>
+    <!-- Interactive Save The Date Envelope -> December 2026 Calendar -->
+    <section class="section env-cal-section reveal" id="saveTheDate">
+      <p class="section-kicker">एक खास सरप्राईझ</p>
+      <h2>शुभदिन जतन करा</h2>
+      <p class="env-cal-hint" id="envCalHint">लिफाफा उघडण्यासाठी खाली क्लिक करा</p>
+
+      <div class="std-envelope" id="stdEnvelope" role="button" tabindex="0" aria-label="Save the date लिफाफा उघडा">
+        <div class="std-back"></div>
+        <div class="std-calendar-card" aria-label="डिसेंबर २०२६ कॅलेंडर">
+          <div class="cal-head">
+            <span>डिसेंबर २०२६</span>
+            <small>मंगल परिणय</small>
+          </div>
+          <div class="cal-weekdays">
+            <span>र</span><span>सो</span><span>मं</span><span>बु</span><span>गु</span><span>शु</span><span>श</span>
+          </div>
+          <div class="cal-days" id="calDaysGrid"></div>
+          <p class="cal-foot">रविवार, २० डिसेंबर २०२६ • सकाळी ११:००</p>
         </div>
-        <div class="event-info">
-          <p><span>तारीख</span><strong id="fullDate">२० डिसेंबर २०२६</strong></p>
-          <p><span>वेळ</span><strong id="eventTime">सकाळी ११:०० वाजता</strong></p>
-          <p><span>स्थळ</span><strong id="venueShort">[मंगल कार्यालयाचे नाव]</strong></p>
+        <div class="std-pocket"></div>
+        <div class="std-flap"></div>
+        <div class="std-seal">
+          <span>आ &amp; सा</span>
+          <small>उघडा</small>
         </div>
       </div>
     </section>
@@ -217,6 +229,19 @@
       </div>
     </section>
 
+    <!-- 3D Photo Memories Coverflow Carousel -->
+    <section class="section gallery-section reveal" id="gallerySection">
+      <p class="section-kicker">आठवणींचा अल्बम</p>
+      <h2>सुंदर क्षणचित्रे</h2>
+      <p class="gallery-sub">फोटो पाहण्यासाठी बाजूचे बटण दाबा किंवा फोटोवर क्लिक करा</p>
+      <div class="coverflow-wrap">
+        <button class="cf-nav cf-prev" id="cfPrev" type="button" aria-label="मागील फोटो">‹</button>
+        <div class="coverflow-stage" id="coverflowStage"></div>
+        <button class="cf-nav cf-next" id="cfNext" type="button" aria-label="पुढील फोटो">›</button>
+      </div>
+      <div class="cf-dots" id="cfDots"></div>
+    </section>
+
     <!-- Multi-Event Schedule -->
     <section class="section schedule-section reveal" id="scheduleSection">
       <p class="section-kicker">कार्यक्रम</p>
@@ -224,53 +249,47 @@
       <div class="timeline" id="schedule"></div>
     </section>
 
-    <!-- Venue Card -->
-    <section class="section venue-section reveal" id="venue">
-      <p class="section-kicker">आपली वाट पाहत आहोत</p>
-      <h2>विवाहस्थळ</h2>
-      <div class="venue-card">
-        <div class="venue-icon" aria-hidden="true">📍</div>
-        <h3 id="venueName">[मंगल कार्यालयाचे नाव]</h3>
-        <p id="venueAddress">[संपूर्ण पत्ता, परिसर, शहर]</p>
-        <div class="venue-actions">
-          <a class="gold-button" id="mapLink" href="https://maps.google.com" target="_blank" rel="noopener">स्थळाचा मार्ग पाहा ↗</a>
-          <button class="outline-button" id="calendarBtn2" type="button">कॅलेंडर रिमाइंडर 📅</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive RSVP & Blessings Wall -->
+    <!-- Interactive RSVP + Embedded Venue Map -->
     <section class="section rsvp-section reveal" id="rsvp">
-      <p class="section-kicker">उपस्थिती व शुभेच्छा</p>
-      <h2>आपले शुभाशीर्वाद नोंदवा</h2>
+      <p class="section-kicker">उपस्थिती, ठिकाण व शुभेच्छा</p>
+      <h2>आपली उपस्थिती नोंदवा</h2>
       <div class="rsvp-grid">
         <form class="rsvp-form" id="rsvpForm">
-          <label>
-            <span>आपले नाव</span>
-            <input type="text" id="guestName" placeholder="उदा. श्री. राजेश कांबळे" required maxlength="60">
-          </label>
+          <div class="attend-toggle" role="group" aria-label="उपस्थिती निवडा">
+            <button type="button" class="attend-btn active" data-val="सहकुटुंब नक्की येऊ">आनंदाने नक्की येऊ ✓</button>
+            <button type="button" class="attend-btn" data-val="शुभाशीर्वाद पाठवत आहोत">फक्त शुभाशीर्वाद</button>
+          </div>
+          <input type="hidden" id="guestStatus" value="सहकुटुंब नक्की येऊ">
+
+          <div class="event-checks" id="eventChecksWrap">
+            <span class="field-lbl">कोणत्या कार्यक्रमांना येणार आहात?</span>
+            <div class="check-pills">
+              <label class="pill-chk"><input type="checkbox" value="हळद व स्वागत" checked><span>हळद व स्वागत</span></label>
+              <label class="pill-chk"><input type="checkbox" value="वरात व आगमन" checked><span>वरात</span></label>
+              <label class="pill-chk"><input type="checkbox" value="मंगल परिणय" checked><span>मंगल परिणय</span></label>
+              <label class="pill-chk"><input type="checkbox" value="स्नेहभोजन" checked><span>स्नेहभोजन</span></label>
+            </div>
+          </div>
+
           <div class="rsvp-row">
             <label>
-              <span>एकूण सदस्य</span>
-              <select id="guestCount">
-                <option value="१">१ व्यक्ती</option>
-                <option value="२" selected>२ व्यक्ती</option>
-                <option value="३">३ व्यक्ती</option>
-                <option value="४">४ व्यक्ती</option>
-                <option value="५+">५+ सहकुटुंब</option>
-              </select>
+              <span>आपले नाव</span>
+              <input type="text" id="guestName" placeholder="उदा. श्री. राजेश कांबळे" required maxlength="60">
             </label>
-            <label>
-              <span>उपस्थिती</span>
-              <select id="guestStatus">
-                <option value="सहकुटुंब नक्की येऊ">सहकुटुंब नक्की येऊ</option>
-                <option value="शुभाशीर्वाद पाठवत आहोत">शुभाशीर्वाद पाठवत आहोत</option>
-              </select>
-            </label>
+            <div class="stepper-wrap" id="guestStepperWrap">
+              <span class="field-lbl">एकूण सदस्य</span>
+              <div class="stepper">
+                <button type="button" id="decGuest" aria-label="सदस्य कमी करा">−</button>
+                <strong id="guestCountDisplay">२</strong>
+                <button type="button" id="incGuest" aria-label="सदस्य वाढवा">+</button>
+              </div>
+              <input type="hidden" id="guestCount" value="2">
+            </div>
           </div>
+
           <label>
             <span>वधू-वरांसाठी शुभेच्छा संदेश</span>
-            <textarea id="guestWish" rows="3" placeholder="नवीन आयुष्यासाठी मंगलमय शुभेच्छा..." required maxlength="220"></textarea>
+            <textarea id="guestWish" rows="2" placeholder="नवीन आयुष्यासाठी मंगलमय शुभेच्छा..." required maxlength="220"></textarea>
           </label>
           <div class="rsvp-buttons">
             <button class="gold-button" type="submit">शुभेच्छा नोंदवा ✦</button>
@@ -279,28 +298,64 @@
           <p class="form-status" id="rsvpStatus" aria-live="polite"></p>
         </form>
 
-        <div class="wishes-wall">
-          <h3>शुभाशीर्वाद संदेश</h3>
-          <div class="wishes-list" id="wishesList"></div>
+        <!-- Embedded Live Venue Map + Info -->
+        <div class="venue-map-card" id="venue">
+          <div class="map-frame-wrap">
+            <iframe
+              id="venueMapFrame"
+              title="विवाहस्थळ नकाशा"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=Pune&t=&z=13&ie=UTF8&iwloc=&output=embed">
+            </iframe>
+          </div>
+          <div class="venue-meta">
+            <h3 id="venueName">[मंगल कार्यालयाचे नाव]</h3>
+            <p id="venueAddress">[संपूर्ण पत्ता, परिसर, शहर]</p>
+            <div class="venue-actions">
+              <a class="gold-button" id="mapLink" href="https://maps.google.com/?q=Pune" target="_blank" rel="noopener">दिशानिर्देश पाहा ↗</a>
+              <button class="outline-button" id="calendarBtn2" type="button">कॅलेंडर रिमाइंडर 📅</button>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Wishes Wall -->
+      <div class="wishes-wall-wide">
+        <h3>शुभाशीर्वाद संदेश</h3>
+        <div class="wishes-list" id="wishesList"></div>
       </div>
     </section>
 
-    <!-- Closing & Share -->
-    <section class="closing section reveal">
-      <div class="closing-wheel" aria-hidden="true">☸</div>
-      <p class="namaskar">॥ बुद्धं शरणं गच्छामि ॥</p>
-      <h2>आपली उपस्थिती आणि शुभाशीर्वाद<br>हीच आमच्यासाठी मोठी भेट.</h2>
-      <p class="closing-from">आपले स्नेहांकित,</p>
-      <strong class="closing-sig" id="familySignature">आदित्य व सायली यांचे परिवार</strong>
-      <div class="ornament"><span></span><i>✦</i><span></span></div>
-      <div class="share-actions">
-        <button class="gold-button share-button" id="shareBtn" type="button">व्हॉट्सॲपवर निमंत्रण पाठवा <span>↗</span></button>
-        <button class="outline-button" id="copyBtn" type="button">निमंत्रणाची लिंक कॉपी करा</button>
+    <!-- Panoramic Twilight Palace Closing -->
+    <section class="closing-palace section reveal">
+      <div class="closing-palace-bg" aria-hidden="true"></div>
+      <div class="closing-content">
+        <div class="closing-wheel" aria-hidden="true">☸</div>
+        <p class="namaskar">॥ बुद्धं शरणं गच्छामि ॥</p>
+        <h2>आपली उपस्थिती आणि शुभाशीर्वाद<br>हीच आमच्यासाठी मोठी भेट.</h2>
+        <p class="closing-from">आपले स्नेहांकित,</p>
+        <strong class="closing-sig" id="familySignature">आदित्य व सायली यांचे परिवार</strong>
+        <div class="ornament"><span></span><i>✦</i><span></span></div>
+        <div class="share-actions">
+          <button class="gold-button share-button" id="shareBtn" type="button">व्हॉट्सॲपवर निमंत्रण पाठवा <span>↗</span></button>
+          <button class="outline-button" id="copyBtn" type="button">निमंत्रणाची लिंक कॉपी करा</button>
+        </div>
+        <p class="share-status" id="shareStatus" aria-live="polite"></p>
       </div>
-      <p class="share-status" id="shareStatus" aria-live="polite"></p>
     </section>
   </main>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="फोटो पहा">
+    <button class="lb-close" id="lbClose" type="button" aria-label="बंद करा">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="मागील">‹</button>
+    <figure class="lb-figure">
+      <img id="lbImg" src="" alt="">
+      <figcaption id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="पुढील">›</button>
+  </div>
 
   <footer>
     <p>॥ नमो बुद्धाय ॥</p>

@@ -6,7 +6,7 @@ const INVITATION = {
   bridePrefix: "चि. सौ. कां.",
   groomParents: "सौ. व श्री. [वराच्या आई-वडिलांची नावे]",
   brideParents: "सौ. व श्री. [वधूच्या आई-वडिलांची नावे]",
-  dateISO: "2026-12-20T11:00:00+05:30", // YYYY-MM-DDTHH:MM:SS+05:30
+  dateISO: "2026-12-20T11:00:00+05:30",
   dateText: "२० डिसेंबर २०२६",
   timeText: "सकाळी ११:०० वाजता",
   venue: "[मंगल कार्यालयाचे नाव]",
@@ -19,33 +19,33 @@ const INVITATION = {
     ["🥁", "सकाळी १०:३०", "वरात व आगमन", "उत्साहात वराचे आगमन व सत्कार"],
     ["☸", "सकाळी ११:००", "मंगल परिणय सोहळा", "बौद्ध पद्धतीने शुभविवाह विधी"],
     ["🍽️", "दुपारी १२:३०", "स्नेहभोजन", "आपल्या सहवासात आनंदाचे स्नेहभोजन"]
+  ],
+  gallery: [
+    { src: "groom.jpg", caption: "चि. आदित्य — मंगल परिणय" },
+    { src: "bride.jpg", caption: "चि. सौ. कां. सायली — मंगल परिणय" },
+    { src: "hero-bg.jpg", caption: "॥ नमो बुद्धाय ॥ मंगलमयी सोहळा" },
+    { src: "footer-palace.jpg", caption: "शुभसंध्या — आनंदाचे क्षण" },
+    { src: "preview.png?v=2", caption: "सस्नेह निमंत्रण पत्रिका" }
   ]
 };
 
 const $ = id => document.getElementById(id);
+const marathiDigits = n => String(n).replace(/\d/g, d => "०१२३४५६७८९"[Number(d)]);
 
-// Populate content
+// Populate text
 $("groomHero").textContent = `${INVITATION.groomPrefix} ${INVITATION.groom}`;
 $("brideHero").textContent = `${INVITATION.bridePrefix} ${INVITATION.bride}`;
 $("groomName").textContent = INVITATION.groom;
 $("brideName").textContent = INVITATION.bride;
 $("groomFamily").textContent = INVITATION.groomParents;
 $("brideFamily").textContent = INVITATION.brideParents;
-$("fullDate").textContent = INVITATION.dateText;
-$("eventTime").textContent = INVITATION.timeText;
-$("venueShort").textContent = INVITATION.venue;
 $("venueName").textContent = INVITATION.venue;
 $("venueAddress").textContent = INVITATION.address;
 $("mapLink").href = INVITATION.mapUrl;
 $("familySignature").textContent = INVITATION.familySignature;
 
 const date = new Date(INVITATION.dateISO);
-const months = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
-const weekdays = ["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
-const marathiDigits = n => String(n).replace(/\d/g, d => "०१२३४५६७८९"[Number(d)]);
-$("month").textContent = months[date.getMonth()];
-$("day").textContent = marathiDigits(date.getDate());
-$("weekday").textContent = weekdays[date.getDay()];
+const weekdays = ["रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 $("heroDate").textContent = `${weekdays[date.getDay()]}, ${INVITATION.dateText}`;
 
 $("schedule").innerHTML = INVITATION.schedule.map(item =>
@@ -61,7 +61,7 @@ $("schedule").innerHTML = INVITATION.schedule.map(item =>
 function updateCountdown() {
   const diff = date.getTime() - Date.now();
   if (diff <= 0) {
-    ["days","hours","minutes","seconds"].forEach(id => $(id).textContent = "००");
+    ["days", "hours", "minutes", "seconds"].forEach(id => $(id).textContent = "००");
     return;
   }
   const values = [
@@ -70,14 +70,14 @@ function updateCountdown() {
     Math.floor((diff % 3600000) / 60000),
     Math.floor((diff % 60000) / 1000)
   ];
-  ["days","hours","minutes","seconds"].forEach((id, i) => {
+  ["days", "hours", "minutes", "seconds"].forEach((id, i) => {
     $(id).textContent = marathiDigits(String(values[i]).padStart(2, "0"));
   });
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// Peaceful Ambient Pentatonic Chime Melody (Web Audio API - Zero External File Dependency)
+// Peaceful Ambient Chime Melody (Web Audio API)
 let audioCtx = null;
 let musicTimer = null;
 let isPlaying = false;
@@ -90,15 +90,11 @@ function playSoftNote() {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   const pattern = [0, 2, 4, 5, 4, 3, 2, 1];
-  const freq = pentatonic[pattern[noteIdx % pattern.length]];
-  noteIdx++;
-
   osc.type = "sine";
-  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.setValueAtTime(pentatonic[pattern[noteIdx++ % pattern.length]], now);
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start(now);
@@ -125,31 +121,23 @@ function stopMusic() {
   $("musicLabel").textContent = "संगीत बंद";
 }
 
-$("musicToggle").addEventListener("click", () => {
-  if (isPlaying) stopMusic();
-  else startMusic();
-});
+$("musicToggle").addEventListener("click", () => (isPlaying ? stopMusic() : startMusic()));
 
-// Royal Curtain / Envelope Opening
+// 3D Carved Gates Opening
 function openInvitation() {
   const overlay = $("envelopeOverlay");
   if (overlay.classList.contains("opening")) return;
   overlay.classList.add("opening");
   startMusic();
-  setTimeout(() => {
-    overlay.classList.add("opened");
-  }, 950);
+  setTimeout(() => overlay.classList.add("opened"), 1050);
 }
 $("openInviteBtn").addEventListener("click", openInvitation);
 $("openInviteCta").addEventListener("click", openInvitation);
 $("openInviteBtn").addEventListener("keydown", e => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    openInvitation();
-  }
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openInvitation(); }
 });
 
-// Scroll Reveal Animations
+// Scroll Reveal
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -157,34 +145,133 @@ const observer = new IntersectionObserver(entries => {
       observer.unobserve(entry.target);
     }
   });
-}, { threshold: 0.12 });
+}, { threshold: 0.1 });
 document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
-// Floating Golden Petals & Sparkles Canvas
+// Save The Date Calendar Grid (Dec 2026: Dec 1 is Tuesday -> 2 blank cells Sun, Mon)
+(function buildCalendar() {
+  const grid = $("calDaysGrid");
+  const cells = [];
+  for (let i = 0; i < 2; i++) cells.push("<span></span>");
+  for (let d = 1; d <= 31; d++) {
+    const cls = d === 20 ? ' class="highlight"' : "";
+    cells.push(`<span${cls}>${marathiDigits(d)}</span>`);
+  }
+  grid.innerHTML = cells.join("");
+})();
+
+function toggleStdEnvelope() {
+  const env = $("stdEnvelope");
+  env.classList.toggle("open");
+  $("envCalHint").textContent = env.classList.contains("open")
+    ? "२० डिसेंबर २०२६ — शुभमुहूर्त जतन करा!"
+    : "लिफाफा उघडण्यासाठी खाली क्लिक करा";
+}
+$("stdEnvelope").addEventListener("click", toggleStdEnvelope);
+$("stdEnvelope").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleStdEnvelope(); }
+});
+
+// 3D Photo Memories Coverflow + Lightbox
+let cfIndex = 0;
+const cfStage = $("coverflowStage");
+const cfDots = $("cfDots");
+
+function renderCoverflow() {
+  const items = INVITATION.gallery;
+  cfStage.innerHTML = items.map((item, i) => `
+    <div class="cf-card" data-idx="${i}">
+      <img src="${item.src}" alt="${item.caption}" loading="lazy">
+      <div class="cf-caption">${item.caption}</div>
+    </div>
+  `).join("");
+  cfDots.innerHTML = items.map((_, i) =>
+    `<button type="button" data-idx="${i}" aria-label="फोटो ${i + 1}"></button>`
+  ).join("");
+  updateCoverflow();
+}
+
+function updateCoverflow() {
+  const cards = cfStage.querySelectorAll(".cf-card");
+  const dots = cfDots.querySelectorAll("button");
+  const total = cards.length;
+  cards.forEach((card, i) => {
+    let offset = i - cfIndex;
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+    const abs = Math.abs(offset);
+    const tx = offset * 155;
+    const tz = -abs * 110;
+    const ry = offset * -22;
+    const scale = Math.max(0.68, 1 - abs * 0.14);
+    card.style.transform = `translate(-50%, -50%) translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`;
+    card.style.zIndex = String(20 - abs);
+    card.style.opacity = abs > 2 ? "0" : String(Math.max(0.45, 1 - abs * 0.25));
+    card.style.filter = abs === 0 ? "none" : "brightness(0.72)";
+  });
+  dots.forEach((d, i) => d.classList.toggle("active", i === cfIndex));
+}
+
+renderCoverflow();
+$("cfPrev").addEventListener("click", () => {
+  cfIndex = (cfIndex - 1 + INVITATION.gallery.length) % INVITATION.gallery.length;
+  updateCoverflow();
+});
+$("cfNext").addEventListener("click", () => {
+  cfIndex = (cfIndex + 1) % INVITATION.gallery.length;
+  updateCoverflow();
+});
+cfDots.addEventListener("click", e => {
+  if (e.target.dataset.idx !== undefined) {
+    cfIndex = Number(e.target.dataset.idx);
+    updateCoverflow();
+  }
+});
+cfStage.addEventListener("click", e => {
+  const card = e.target.closest(".cf-card");
+  if (!card) return;
+  const idx = Number(card.dataset.idx);
+  if (idx !== cfIndex) {
+    cfIndex = idx;
+    updateCoverflow();
+  } else {
+    openLightbox(idx);
+  }
+});
+
+// Lightbox
+let lbIndex = 0;
+function openLightbox(idx) {
+  lbIndex = idx;
+  const item = INVITATION.gallery[lbIndex];
+  $("lbImg").src = item.src;
+  $("lbImg").alt = item.caption;
+  $("lbCaption").textContent = item.caption;
+  $("lightbox").classList.add("open");
+}
+$("lbClose").addEventListener("click", () => $("lightbox").classList.remove("open"));
+$("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) $("lightbox").classList.remove("open"); });
+$("lbPrev").addEventListener("click", () => openLightbox((lbIndex - 1 + INVITATION.gallery.length) % INVITATION.gallery.length));
+$("lbNext").addEventListener("click", () => openLightbox((lbIndex + 1) % INVITATION.gallery.length));
+
+// Floating Golden Petals & Sky Lanterns Canvas
 const canvas = $("petalsCanvas");
 const ctx = canvas.getContext("2d");
-let particles = [];
-
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-for (let i = 0; i < 34; i++) {
-  particles.push({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: 2 + Math.random() * 4.5,
-    vx: -0.3 + Math.random() * 0.6,
-    vy: 0.35 + Math.random() * 0.75,
-    rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 0.02,
-    isPetal: i % 3 === 0,
-    alpha: 0.22 + Math.random() * 0.45
-  });
-}
+const particles = Array.from({ length: 34 }, (_, i) => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: 2 + Math.random() * 4.5,
+  vx: -0.3 + Math.random() * 0.6,
+  vy: 0.35 + Math.random() * 0.7,
+  rot: Math.random() * Math.PI * 2,
+  vrot: (Math.random() - 0.5) * 0.02,
+  isPetal: i % 3 === 0,
+  alpha: 0.22 + Math.random() * 0.45
+}));
 
 function animatePetals() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -192,29 +279,60 @@ function animatePetals() {
     p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
     p.y += p.vy;
     p.rot += p.vrot;
-    if (p.y > canvas.height + 20) {
-      p.y = -15;
-      p.x = Math.random() * canvas.width;
-    }
+    if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width; }
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     ctx.globalAlpha = p.alpha;
     ctx.fillStyle = p.isPetal ? "#f0ca6e" : "#fff1bd";
-    if (p.isPetal) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.75, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.beginPath();
+    if (p.isPetal) ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.75, 0, 0, Math.PI * 2);
+    else ctx.arc(0, 0, p.r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
   requestAnimationFrame(animatePetals);
 }
 animatePetals();
+
+// Subtle Golden Fireworks behind Couple Section
+(function initFireworks() {
+  const fw = $("fireworksCanvas");
+  const fctx = fw.getContext("2d");
+  const sparks = [];
+  function sizeFw() {
+    fw.width = fw.parentElement.offsetWidth;
+    fw.height = fw.parentElement.offsetHeight;
+  }
+  sizeFw();
+  window.addEventListener("resize", sizeFw);
+
+  function burst() {
+    const cx = Math.random() * fw.width;
+    const cy = 60 + Math.random() * (fw.height * 0.45);
+    for (let i = 0; i < 18; i++) {
+      const ang = (Math.PI * 2 * i) / 18;
+      const spd = 1 + Math.random() * 1.8;
+      sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1 });
+    }
+  }
+  setInterval(burst, 2200);
+  function drawFw() {
+    fctx.clearRect(0, 0, fw.width, fw.height);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += 0.02; s.life -= 0.018;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      fctx.globalAlpha = s.life * 0.65;
+      fctx.fillStyle = "#ffe596";
+      fctx.beginPath();
+      fctx.arc(s.x, s.y, 2, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    requestAnimationFrame(drawFw);
+  }
+  drawFw();
+})();
 
 // Add to Calendar (.ics download)
 function downloadICS() {
@@ -223,19 +341,13 @@ function downloadICS() {
   const end = new Date(start.getTime() + 3 * 3600000);
   const fmt = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
   const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Wedding Invite//MR//EN",
-    "BEGIN:VEVENT",
-    `DTSTART:${fmt(start)}`,
-    `DTEND:${fmt(end)}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Invite//MR//EN", "BEGIN:VEVENT",
+    `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
     `SUMMARY:शुभविवाह: ${INVITATION.groom} आणि ${INVITATION.bride}`,
     `DESCRIPTION:॥ नमो बुद्धाय ॥ मंगल परिणय सोहळा - ${INVITATION.websiteUrl}`,
     `LOCATION:${INVITATION.venue}, ${INVITATION.address}`,
-    "END:VEVENT",
-    "END:VCALENDAR"
+    "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
-
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -246,28 +358,49 @@ function downloadICS() {
 $("calendarBtn").addEventListener("click", downloadICS);
 $("calendarBtn2").addEventListener("click", downloadICS);
 
-// RSVP & Live Blessings Wall
+// RSVP Attendance Toggle + Stepper + Wishes Wall
+let guestCountNum = 2;
+document.querySelectorAll(".attend-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".attend-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const val = btn.dataset.val;
+    $("guestStatus").value = val;
+    const attending = val === "सहकुटुंब नक्की येऊ";
+    $("eventChecksWrap").style.display = attending ? "block" : "none";
+    $("guestStepperWrap").style.display = attending ? "block" : "none";
+  });
+});
+
+$("decGuest").addEventListener("click", () => {
+  if (guestCountNum > 1) {
+    guestCountNum--;
+    $("guestCount").value = guestCountNum;
+    $("guestCountDisplay").textContent = marathiDigits(guestCountNum);
+  }
+});
+$("incGuest").addEventListener("click", () => {
+  if (guestCountNum < 15) {
+    guestCountNum++;
+    $("guestCount").value = guestCountNum;
+    $("guestCountDisplay").textContent = marathiDigits(guestCountNum);
+  }
+});
+
 const STORAGE_KEY = "buddhist_wedding_wishes_v1";
 const defaultWishes = [
   { name: "श्री. प्रवीण व सौ. सुनीता गायकवाड", count: "४", status: "सहकुटुंब नक्की येऊ", wish: "आदित्य आणि सायली यांना नवीन सहजीवनाच्या मंगलमय शुभेच्छा! ॥ नमो बुद्धाय ॥" },
   { name: "अमित व नेहा कांबळे", count: "२", status: "सहकुटुंब नक्की येऊ", wish: "तुमचा हा नवीन प्रवास प्रेम, सुख आणि आनंदाने भरलेला जावो!" }
 ];
 
-function loadWishes() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return [...saved, ...defaultWishes];
-  } catch {
-    return defaultWishes;
-  }
-}
-
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function renderWishes() {
-  const list = loadWishes();
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+  const list = [...saved, ...defaultWishes];
   $("wishesList").innerHTML = list.map(w => `
     <div class="wish-item">
       <div class="wish-head">
@@ -283,17 +416,15 @@ renderWishes();
 $("rsvpForm").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("guestName").value.trim();
-  const count = $("guestCount").value;
   const status = $("guestStatus").value;
+  const count = status === "सहकुटुंब नक्की येऊ" ? marathiDigits(guestCountNum) : "—";
   const wish = $("guestWish").value.trim();
   if (!name || !wish) return;
-
   try {
     const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     existing.unshift({ name, count, status, wish });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 20)));
   } catch {}
-
   renderWishes();
   $("rsvpForm").reset();
   $("rsvpStatus").textContent = "आपले शुभाशीर्वाद नोंदवले गेले आहेत. धन्यवाद! ✦";
@@ -301,10 +432,13 @@ $("rsvpForm").addEventListener("submit", e => {
 
 $("rsvpWhatsappBtn").addEventListener("click", () => {
   const name = $("guestName").value.trim() || "आपले स्नेही";
-  const count = $("guestCount").value;
   const status = $("guestStatus").value;
+  const events = Array.from(document.querySelectorAll(".pill-chk input:checked")).map(c => c.value).join(", ");
   const wish = $("guestWish").value.trim() || "आदित्य आणि सायली यांना मंगलमय शुभेच्छा!";
-  const msg = `॥ नमो बुद्धाय ॥\n${name} (${status}, ${count} व्यक्ती)\nशुभेच्छा: ${wish}`;
+  const detail = status === "सहकुटुंब नक्की येऊ"
+    ? `${status} (${marathiDigits(guestCountNum)} सदस्य | कार्यक्रम: ${events || "सर्व"})`
+    : status;
+  const msg = `॥ नमो बुद्धाय ॥\n${name} — ${detail}\nशुभेच्छा: ${wish}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 });
 
